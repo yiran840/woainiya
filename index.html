@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="transparent">
+    <title>孟维耀，生日快乐！🎂</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: "PingFang SC", "微软雅黑", "Arial Rounded MT Bold", sans-serif;
+        }
+        body {
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(150deg, #fff5f8 0%, #ffe0e9 50%, #ffccd8 100%);
+            overflow: hidden;
+            position: relative;
+            color: #ff2e63;
+        }
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 1;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease-in-out;
+        }
+        .page.active {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 10;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            padding: 35px 25px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(255, 46, 99, 0.15);
+            position: relative;
+        }
+        .welcome-card {
+            padding-bottom: 120px;
+        }
+        .fixed-start-btn {
+            position: absolute;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 50px);
+            margin: 0 !important;
+        }
+        .welcome-title {
+            font-size: 34px;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 8px rgba(255, 46, 99, 0.2);
+        }
+        .welcome-sub {
+            font-size: 18px;
+            color: #ff698f;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #ff2e63 0%, #ff577f 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 36px;
+            font-size: 19px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 46, 99, 0.2);
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 46, 99, 0.3);
+        }
+        .birthday-video {
+            width: 100%;
+            max-width: 480px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border: 3px solid #fff;
+        }
+        .music-title {
+            font-size: 24px;
+            margin-bottom: 30px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .music-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 10px;
+        }
+        .music-item {
+            background: #fff;
+            border: 2px solid #ffccd8;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 500;
+            color: #ff2e63;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .music-item:hover {
+            background: #fff5f8;
+            border-color: #ff2e63;
+            transform: scale(1.03);
+        }
+        .loading-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 9999;
+            color: #fff;
+            font-size: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .loading-page.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .loading-dots span {
+            animation: dots 1.4s infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dots {
+            0%, 20%, 80%, 100% { opacity: 0; }
+            40%, 60% { opacity: 1; }
+        }
+        .quiz-title {
+            font-size: 26px;
+            margin-bottom: 25px;
+        }
+        .quiz-setting {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .setting-item label {
+            cursor: pointer;
+            color: #ff577f;
+        }
+        .quiz-question {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 25px;
+            padding: 0 10px;
+        }
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .quiz-option {
+            background: #fff;
+            border: 2px solid #ffccd8;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 19px;
+            color: #ff2e63;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            background: #ff2e63;
+            color: #fff;
+            border-color: #ff2e63;
+        }
+        .quiz-score {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .quiz-finish {
+            font-size: 22px;
+            font-weight: 600;
+            color: #ff2e63;
+            margin-top: 20px;
+            padding: 15px;
+            border-top: 2px solid #ffccd8;
+        }
+        #fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99998;
+            pointer-events: none;
+        }
+        .praise-toast {
+            position: fixed;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff2e63 0%, #ff577f 100%);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 17px;
+            font-weight: 500;
+            z-index: 99999;
+            box-shadow: 0 5px 15px rgba(255, 46, 99, 0.3);
+            animation: praiseFloat 3s ease forwards;
+        }
+        @keyframes praiseFloat {
+            0% { bottom: -80px; opacity: 0; }
+            20% { bottom: 120px; opacity: 1; }
+            80% { bottom: 160px; opacity: 1; }
+            100% { bottom: 200px; opacity: 0; }
+        }
+        .bless-title {
+            font-size: 32px;
+            margin-bottom: 20px;
+            white-space: nowrap;
+            text-shadow: 0 2px 8px rgba(255, 46, 99, 0.2);
+        }
+        .bless-sub {
+            font-size: 18px;
+            color: #ff698f;
+            margin-bottom: 30px;
+        }
+        .bless-input {
+            width: 80%;
+            padding: 16px 20px;
+            border: 2px solid #ffccd8;
+            border-radius: 50px;
+            outline: none;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff2e63;
+        }
+        .bless-input::placeholder {
+            color: #ffccd8;
+        }
+        .bless-btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .bless-btn {
+            padding: 12px 24px;
+            font-size: 16px;
+        }
+        /* 新版弹幕样式 */
+        .danmaku-new {
+            position: absolute;
+            white-space: nowrap;
+            font-size: 20px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(255, 240, 245, 0.9);
+            border: 1px solid #ffb3c6;
+            color: #ff2e63;
+            text-shadow: 0 0 4px #fff;
+            box-shadow: 0 2px 8px rgba(255,46,99,0.2);
+            animation: danmakuMove linear forwards;
+            z-index: 9995;
+            pointer-events: none;
+            backdrop-filter: blur(2px);
+        }
+        @keyframes danmakuMove {
+            from { transform: translateX(100vw); }
+            to { transform: translateX(-100%); }
+        }
+        @media (max-width: 375px) {
+            .welcome-title { font-size: 28px; }
+            .music-title { font-size: 20px; }
+            .music-item { font-size: 18px; padding: 16px; }
+            .quiz-question { font-size: 20px; }
+            .quiz-option { font-size: 17px; }
+            .bless-title { font-size: 26px; }
+            .bless-input { width: 90%; font-size: 16px; }
+            .bless-btn { padding: 10px 20px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworks"></canvas>
+    <div class="loading-page" id="loadingPage">
+        <p>哎呀，搞错了！</p>
+        <p class="loading-dots">正在加载<span>.</span><span>.</span><span>.</span></p>
+    </div>
+    <div class="page active" id="page1">
+        <div class="card welcome-card">
+            <h1 class="welcome-title">🎉 孟维耀的生日派对 🎉</h1>
+            <p class="welcome-sub">祝最棒的孟维耀，生日快乐！</p>
+            <button class="btn fixed-start-btn" onclick="gotoVideoPage()">开启生日惊喜 ✨</button>
+        </div>
+    </div>
+    <div class="page" id="page2">
+        <video class="birthday-video" id="birthdayVideo" controls playsinline webkit-playsinline>
+            <source src="sp1.mp4" type="video/mp4">
+            你的浏览器不支持视频播放～
+        </video>
+    </div>
+    <div class="page" id="page3">
+        <div class="card">
+            <h2 class="music-title">🎵 选择生日歌版本 🎵</h2>
+            <div class="music-list">
+                <div class="music-item" onclick="selectMusic(1)">正常版 - 生日快乐</div>
+                <div class="music-item" onclick="selectMusic(2)">哈基米版 - 生日快乐</div>
+                <div class="music-item" onclick="selectMusic(3)">鬼畜版 - 生日快乐</div>
+            </div>
+        </div>
+    </div>
+    <div class="page" id="page4">
+        <div class="card">
+            <h2 class="quiz-title">📐 孟维耀的数学小测验 📐</h2>
+            <div class="quiz-setting">
+                <div class="setting-item">
+                    难度：
+                    <label><input type="radio" name="mathDiff" value="easy" checked> 简单</label>
+                    <label><input type="radio" name="mathDiff" value="mid"> 中等</label>
+                    <label><input type="radio" name="mathDiff" value="hard"> 困难</label>
+                </div>
+                <div class="setting-item">
+                    题数：
+                    <label><input type="radio" name="mathNum" value="5" checked> 5题</label>
+                    <label><input type="radio" name="mathNum" value="10"> 10题</label>
+                </div>
+            </div>
+            <div class="quiz-question" id="mathQ"></div>
+            <div class="quiz-options" id="mathOptions"></div>
+            <div class="quiz-score" id="mathScore">得分：0 / 100</div>
+            <div class="quiz-finish" id="mathFinish" style="display: none;"></div>
+        </div>
+    </div>
+    <div class="page" id="page5">
+        <div class="card">
+            <h2 class="quiz-title">📝 孟维耀的语文连线题 📝</h2>
+            <div class="quiz-setting">
+                <div class="setting-item">
+                    题数：
+                    <label><input type="radio" name="chineseNum" value="5" checked> 5题</label>
+                    <label><input type="radio" name="chineseNum" value="10"> 10题</label>
+                </div>
+            </div>
+            <div class="quiz-question" id="chineseQ"></div>
+            <div class="quiz-options" id="chineseOptions"></div>
+            <div class="quiz-score" id="chineseScore">得分：0 / 100</div>
+            <div class="quiz-finish" id="chineseFinish" style="display: none;"></div>
+        </div>
+    </div>
+    <div class="page" id="page6">
+        <div class="card">
+            <h2 class="quiz-title">🇬🇧 孟维耀的英语小测验 🇬🇧</h2>
+            <div class="quiz-setting">
+                <div class="setting-item">
+                    难度：
+                    <label><input type="radio" name="engDiff" value="easy" checked> 简单</label>
+                    <label><input type="radio" name="engDiff" value="mid"> 中等</label>
+                    <label><input type="radio" name="engDiff" value="hard"> 困难</label>
+                </div>
+                <div class="setting-item">
+                    题数：
+                    <label><input type="radio" name="engNum" value="5" checked> 5题</label>
+                    <label><input type="radio" name="engNum" value="10"> 10题</label>
+                </div>
+            </div>
+            <div class="quiz-question" id="englishQ"></div>
+            <div class="quiz-options" id="englishOptions"></div>
+            <div class="quiz-score" id="englishScore">得分：0 / 100</div>
+            <div class="quiz-finish" id="englishFinish" style="display: none;"></div>
+        </div>
+    </div>
+    <div class="page" id="page7">
+        <div class="card">
+            <h1 class="bless-title">🎉 孟维耀 13岁生日快乐 🎉</h1>
+            <p class="bless-sub">写下你的名字，送上专属生日祝福吧～</p>
+            <input type="text" class="bless-input" id="blessName" placeholder="例如：路曼婷">
+            <div class="bless-btn-group">
+                <button class="btn bless-btn" onclick="sendBlessDanmaku()">发送祝福弹幕</button>
+                <button class="btn bless-btn" onclick="showPraise('孟维耀超棒！生日快乐🥳')">👍 夸夸他</button>
+                <button class="btn bless-btn" onclick="createFireworkBurst(Math.random()*window.innerWidth, Math.random()*window.innerHeight/2)">🎆 放烟花</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ---------- 新烟花系统（华丽物理效果）----------
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        class FireworkParticle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.coordinates = [];
+                this.coordinateCount = 5;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.random() * 360;
+                this.speed = Math.random() * 6 + 2;
+                this.friction = 0.95;
+                this.gravity = 0.8;
+                this.hue = Math.random() * 360;
+                this.brightness = Math.random() * 50 + 50;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.01;
+                this.size = Math.random() * 2 + 1;
+            }
+            update() {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle * Math.PI/180) * this.speed;
+                this.y += Math.sin(this.angle * Math.PI/180) * this.speed + this.gravity;
+                this.alpha -= this.decay;
+                return this.alpha > 0;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length-1][0], this.coordinates[this.coordinates.length-1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = `hsl(${this.hue}, 100%, ${this.brightness}%)`;
+                ctx.lineWidth = this.size;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 1.5, 0, Math.PI*2);
+                ctx.fillStyle = `hsl(${this.hue}, 100%, 70%)`;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        class Rocket {
+            constructor(x, y) {
+                this.x = x;
+                this.y = canvas.height;
+                this.targetX = x;
+                this.targetY = y;
+                this.sx = this.x;
+                this.sy = this.y;
+                this.distance = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+                this.traveled = 0;
+                this.coordinates = [];
+                this.coordinateCount = 3;
+                while (this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.atan2(this.targetY - this.y, this.targetX - this.x);
+                this.speed = 2.5;
+                this.acceleration = 1.05;
+                this.brightness = 80;
+            }
+            update() {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.acceleration;
+                let vx = Math.cos(this.angle) * this.speed;
+                let vy = Math.sin(this.angle) * this.speed;
+                this.x += vx;
+                this.y += vy;
+                this.traveled = Math.hypot(this.x - this.sx, this.y - this.sy);
+                if (this.traveled >= this.distance) {
+                    createParticlesBurst(this.targetX, this.targetY);
+                    return true;
+                }
+                return false;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length-1][0], this.coordinates[this.coordinates.length-1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = `hsl(${Math.random()*20 + 0}, 100%, ${this.brightness}%)`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        let fireworksRockets = [];
+        let fireParticles = [];
+
+        function createParticlesBurst(x, y) {
+            let count = 90 + Math.floor(Math.random() * 40);
+            for (let i = 0; i < count; i++) {
+                fireParticles.push(new FireworkParticle(x, y));
+            }
+        }
+
+        function createFireworkBurst(x, y) {
+            createParticlesBurst(x, y);
+        }
+
+        function animateFireworks() {
+            requestAnimationFrame(animateFireworks);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+
+            for (let i = fireworksRockets.length - 1; i >= 0; i--) {
+                let r = fireworksRockets[i];
+                r.draw();
+                if (r.update()) {
+                    fireworksRockets.splice(i, 1);
+                }
+            }
+            for (let i = fireParticles.length - 1; i >= 0; i--) {
+                let p = fireParticles[i];
+                p.draw();
+                if (!p.update()) {
+                    fireParticles.splice(i, 1);
+                }
+            }
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        animateFireworks();
+
+        // 自动烟花 (8秒一次，只在祝福页)
+        setInterval(() => {
+            if (document.querySelector('.page.active')?.id === 'page7') {
+                let x = Math.random() * canvas.width;
+                let y = Math.random() * canvas.height * 0.5;
+                fireworksRockets.push(new Rocket(x, y));
+            }
+        }, 8000);
+
+        document.body.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON' && !e.target.closest('.quiz-option') && !e.target.closest('.music-item')) {
+                createFireworkBurst(e.clientX, e.clientY);
+            }
+        });
+
+        // ---------- 原有逻辑保留，替换烟花调用 ----------
+        let audio = new Audio();
+        let mathScore = 0, mathTotal = 0, mathMax = 5, mathPerQuestion = 20;
+        let chineseScore = 0, chineseTotal = 0, chineseMax = 5, chinesePerQuestion = 20;
+        let englishScore = 0, englishTotal = 0, englishMax = 5, englishPerQuestion = 20;
+        let currentMathAns, currentChineseAns, currentEnglishAns;
+        let usedMathQuestions = new Set();
+        let usedChineseQuestions = new Set();
+        let usedEnglishQuestions = new Set();
+        
+        function switchPage(nowPage, targetPage) {
+            document.getElementById(nowPage).classList.remove('active');
+            document.getElementById(targetPage).classList.add('active');
+        }
+        function showLoading() {
+            const loadingPage = document.getElementById('loadingPage');
+            loadingPage.classList.add('active');
+            setTimeout(() => {
+                loadingPage.classList.remove('active');
+                switchPage('page2', 'page3');
+            }, 2000);
+        }
+        function gotoVideoPage() {
+            switchPage('page1', 'page2');
+            const video = document.getElementById('birthdayVideo');
+            video.play();
+            video.addEventListener('ended', showLoading, { once: true });
+        }
+        function selectMusic(type) {
+            let musicSrc = '';
+            if (type === 1) {
+                musicSrc = 'zhengchangban.mp3';
+                switchPage('page3', 'page4');
+                initMathQuiz();
+            }
+            if (type === 2) {
+                musicSrc = 'hajimiban.mp3';
+                switchPage('page3', 'page5');
+                initChineseQuiz();
+            }
+            if (type === 3) {
+                musicSrc = 'guichuban.mp3';
+                switchPage('page3', 'page6');
+                initEnglishQuiz();
+            }
+            audio.src = musicSrc;
+            audio.loop = true;
+            audio.volume = 0.8;
+            audio.play();
+        }
+
+        const praiseTexts = [
+            "恭喜孟维耀答对啦！超棒～",
+            "哇塞！孟维耀太厉害了！",
+            "答对咯～孟维耀真聪明！",
+            "牛啊！孟维耀又答对了！",
+            "满分操作！孟维耀超赞！"
+        ];
+        function showPraise(customText) {
+            const toast = document.createElement('div');
+            toast.className = 'praise-toast';
+            toast.textContent = customText || praiseTexts[Math.floor(Math.random() * praiseTexts.length)];
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // 数学、语文、英语初始化
+        function initMathQuiz() {
+            document.querySelectorAll('input[name="mathNum"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    mathMax = Number(r.value);
+                    mathPerQuestion = 100 / mathMax;
+                    resetMathQuiz();
+                });
+            });
+            document.querySelectorAll('input[name="mathDiff"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    resetMathQuiz();
+                });
+            });
+            mathPerQuestion = 100 / mathMax;
+            resetMathQuiz();
+        }
+        function resetMathQuiz() {
+            mathScore = 0; mathTotal = 0; usedMathQuestions.clear();
+            document.getElementById('mathScore').innerText = `得分：0 / 100`;
+            document.getElementById('mathFinish').style.display = 'none';
+            generateMathQ();
+        }
+        function generateMathQ() {
+            const diff = document.querySelector('input[name="mathDiff"]:checked').value;
+            let a, b, op, ans, questionKey;
+            do {
+                if (diff === 'easy') {
+                    a = Math.floor(Math.random() * 20) + 1;
+                    b = Math.floor(Math.random() * 20) + 1;
+                    op = ['+', '-'][Math.floor(Math.random() * 2)];
+                } else if (diff === 'mid') {
+                    a = Math.floor(Math.random() * 50) + 1;
+                    b = Math.floor(Math.random() * 50) + 1;
+                    op = ['+', '-', '*'][Math.floor(Math.random() * 3)];
+                } else {
+                    a = Math.floor(Math.random() * 100) + 1;
+                    b = Math.floor(Math.random() * 100) + 1;
+                    op = ['+', '-', '*'][Math.floor(Math.random() * 3)];
+                    if (op === '*' && a*b > 1000) b = Math.floor(Math.random() * 20) + 1;
+                }
+                switch(op) {
+                    case '+': ans = a + b; break;
+                    case '-': ans = a - b < 0 ? b - a : a - b; break;
+                    case '*': ans = a * b; break;
+                }
+                questionKey = `${a}${op}${b}`;
+            } while (usedMathQuestions.has(questionKey));
+            usedMathQuestions.add(questionKey);
+            currentMathAns = ans;
+            document.getElementById('mathQ').innerText = `${a} ${op} ${b} = ?`;
+            const options = [ans, ans + Math.floor(Math.random() * 6) + 2, ans - Math.floor(Math.random() * 6) + 2, ans * 2].sort(() => Math.random() - 0.5);
+            const optEl = document.getElementById('mathOptions');
+            optEl.innerHTML = '';
+            options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.innerText = opt;
+                div.onclick = () => checkMathAns(opt);
+                optEl.appendChild(div);
+            });
+        }
+        function checkMathAns(sel) {
+            mathTotal++;
+            if (Number(sel) === currentMathAns) {
+                mathScore += mathPerQuestion;
+                showPraise();
+                createFireworkBurst(Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+            }
+            document.getElementById('mathScore').innerText = `得分：${Math.round(mathScore)} / 100`;
+            if (mathTotal < mathMax) {
+                generateMathQ();
+            } else {
+                document.getElementById('mathFinish').style.display = 'block';
+                document.getElementById('mathFinish').innerText = `测验完成！孟维耀最终得分：${Math.round(mathScore)} / 100\n真棒！跳转到生日祝福页～`;
+                setTimeout(() => switchPage('page4', 'page7'), 1000);
+            }
+        }
+
+        const chinesePairs = [
+            {l:"孟维耀",r:"生日快乐"},{l:"好好学习",r:"天天向上"},{l:"一寸光阴",r:"一寸金"},
+            {l:"少壮不努力",r:"老大徒伤悲"},{l:"举头望明月",r:"低头思故乡"},{l:"床前明月光",r:"疑是地上霜"},
+            {l:"春眠不觉晓",r:"处处闻啼鸟"},{l:"远看山有色",r:"近听水无声"},{l:"人之初",r:"性本善"},
+            {l:"云对雨",r:"雪对风"},{l:"花对树",r:"鸟对虫"},{l:"千山鸟飞绝",r:"万径人踪灭"}
+        ];
+        function initChineseQuiz() {
+            document.querySelectorAll('input[name="chineseNum"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    chineseMax = Number(r.value);
+                    chinesePerQuestion = 100 / chineseMax;
+                    resetChineseQuiz();
+                });
+            });
+            chinesePerQuestion = 100 / chineseMax;
+            resetChineseQuiz();
+        }
+        function resetChineseQuiz() {
+            chineseScore = 0; chineseTotal = 0; usedChineseQuestions.clear();
+            document.getElementById('chineseScore').innerText = `得分：0 / 100`;
+            document.getElementById('chineseFinish').style.display = 'none';
+            generateChineseQ();
+        }
+        function generateChineseQ() {
+            let pair;
+            do {
+                const randomIdx = Math.floor(Math.random() * chinesePairs.length);
+                pair = chinesePairs[randomIdx];
+            } while (usedChineseQuestions.has(pair.l));
+            usedChineseQuestions.add(pair.l);
+            currentChineseAns = `${pair.l}→${pair.r}`;
+            document.getElementById('chineseQ').innerText = `请选择正确的连线：\n${pair.l} —— ?`;
+            const wrongOpts = chinesePairs.filter(p => p.l !== pair.l).slice(0,3).map(p => `${pair.l}→${p.r}`);
+            const options = [currentChineseAns, ...wrongOpts].sort(() => Math.random() - 0.5);
+            const optEl = document.getElementById('chineseOptions');
+            optEl.innerHTML = '';
+            options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.innerText = opt.replace('→', ' —— ');
+                div.onclick = () => checkChineseAns(opt);
+                optEl.appendChild(div);
+            });
+        }
+        function checkChineseAns(sel) {
+            chineseTotal++;
+            if (sel === currentChineseAns) {
+                chineseScore += chinesePerQuestion;
+                showPraise();
+                createFireworkBurst(Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+            }
+            document.getElementById('chineseScore').innerText = `得分：${Math.round(chineseScore)} / 100`;
+            if (chineseTotal < chineseMax) {
+                generateChineseQ();
+            } else {
+                document.getElementById('chineseFinish').style.display = 'block';
+                document.getElementById('chineseFinish').innerText = `连线完成！孟维耀最终得分：${Math.round(chineseScore)} / 100\n语文小能手！跳转到生日祝福页～`;
+                setTimeout(() => switchPage('page5', 'page7'), 1000);
+            }
+        }
+
+        const englishQBank = {
+            easy: [
+                {q:"Happy Birthday的意思是？",o:["生日快乐","新年快乐","早上好"],a:"生日快乐"},
+                {q:"What color is red？",o:["红色","蓝色","黄色"],a:"红色"},
+                {q:"How many legs does a cat have？",o:["4","2","3"],a:"4"},
+                {q:"I am ______.（我是）",o:["you","me","I"],a:"me"},
+                {q:"Hello的意思是？",o:["你好","再见","谢谢"],a:"你好"}
+            ],
+            mid: [
+                {q:"My name is Meng WeiYao.的意思是？",o:["我叫孟维耀","你叫孟维耀","他叫孟维耀"],a:"我叫孟维耀"},
+                {q:"How old are you？的意思是？",o:["你几岁了？","你好吗？","你是谁？"],a:"你几岁了？"},
+                {q:"What day is it today？",o:["今天星期几？","今天几号？","现在几点？"],a:"今天星期几？"},
+                {q:"I love you.的意思是？",o:["我喜欢你","我爱你","我想你"],a:"我爱你"},
+                {q:"Good night的意思是？",o:["早上好","下午好","晚安"],a:"晚安"}
+            ],
+            hard: [
+                {q:"Happy birthday to you, Meng WeiYao.的意思是？",o:["孟维耀，祝你生日快乐","孟维耀生日快乐","祝你生日快乐"],a:"孟维耀，祝你生日快乐"},
+                {q:"I wish you a happy life.的意思是？",o:["祝你生活愉快","祝你生日快乐","祝你学业进步"],a:"祝你生活愉快"},
+                {q:"Which one is a fruit？",o:["Book","Apple","Pen"],a:"Apple"},
+                {q:"What subject do you like best？",o:["你最喜欢的科目是什么？","你最喜欢的食物是什么？","你最喜欢的动物是什么？"],a:"你最喜欢的科目是什么？"},
+                {q:"Happy every day.的意思是？",o:["天天开心","事事顺心","年年有余"],a:"天天开心"}
+            ]
+        };
+        function initEnglishQuiz() {
+            document.querySelectorAll('input[name="engNum"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    englishMax = Number(r.value);
+                    englishPerQuestion = 100 / englishMax;
+                    resetEnglishQuiz();
+                });
+            });
+            document.querySelectorAll('input[name="engDiff"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    resetEnglishQuiz();
+                });
+            });
+            englishPerQuestion = 100 / englishMax;
+            resetEnglishQuiz();
+        }
+        function resetEnglishQuiz() {
+            englishScore = 0; englishTotal = 0; usedEnglishQuestions.clear();
+            document.getElementById('englishScore').innerText = `得分：0 / 100`;
+            document.getElementById('englishFinish').style.display = 'none';
+            generateEnglishQ();
+        }
+        function generateEnglishQ() {
+            const diff = document.querySelector('input[name="engDiff"]:checked').value;
+            const qBank = englishQBank[diff];
+            let randomQ;
+            do {
+                randomQ = qBank[Math.floor(Math.random() * qBank.length)];
+            } while (usedEnglishQuestions.has(randomQ.q));
+            usedEnglishQuestions.add(randomQ.q);
+            currentEnglishAns = randomQ.a;
+            document.getElementById('englishQ').innerText = randomQ.q;
+            const optEl = document.getElementById('englishOptions');
+            optEl.innerHTML = '';
+            randomQ.o.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.innerText = opt;
+                div.onclick = () => checkEnglishAns(opt);
+                optEl.appendChild(div);
+            });
+        }
+        function checkEnglishAns(sel) {
+            englishTotal++;
+            if (sel === currentEnglishAns) {
+                englishScore += englishPerQuestion;
+                showPraise();
+                createFireworkBurst(Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+            }
+            document.getElementById('englishScore').innerText = `得分：${Math.round(englishScore)} / 100`;
+            if (englishTotal < englishMax) {
+                generateEnglishQ();
+            } else {
+                document.getElementById('englishFinish').style.display = 'block';
+                document.getElementById('englishFinish').innerText = `测试完成！孟维耀最终得分：${Math.round(englishScore)} / 100\n英语小达人！跳转到生日祝福页～`;
+                setTimeout(() => switchPage('page6', 'page7'), 1000);
+            }
+        }
+
+        // ========== 50条不重复的祝福语库 ==========
+        const blessingLibrary = [
+            "祝孟维耀13岁生日快乐，平安喜乐！",
+            "新的一岁，愿你作业少一点，快乐多一点！",
+            "孟维耀，愿你永远闪闪发光，万事胜意！",
+            "生日快乐！从今天起，做一个超酷的少年！",
+            "愿你所求皆如愿，所行化坦途，多喜乐，长安宁。",
+            "希望你每天都能开心到蹦跶，永远被爱包围！",
+            "13岁啦，要更勇敢，更自信，更耀眼！",
+            "孟维耀，你是最棒的！生日一定要快乐！",
+            "愿你眼中有光，心中有火，生日快乐！",
+            "祝你前程似锦，未来可期，13岁少年加油！",
+            "愿你的世界永远温柔，生日嗨皮～",
+            "蛋糕归你，快乐归你，所有的好运都归你！",
+            "孟维耀，生日快乐！今晚我们都是你的后援团！",
+            "愿你岁岁常欢愉，年年皆胜意。",
+            "少年初长成，自在恰如风，生日快乐！",
+            "愿你往后余生，暴瘦暴富暴快乐！",
+            "孟维耀，你是今天的主角，最大声的祝福送给你！",
+            "愿你三冬暖，愿你春不寒，愿你天黑有灯，下雨有伞。",
+            "祝你年年岁岁，平安喜乐，万事胜意。",
+            "13岁，愿你活成自己最喜欢的模样。",
+            "日月星辰，都为孟维耀喝彩！生日快乐！",
+            "愿你所有的愿望，在今天都能实现。",
+            "孟维耀，生日一定要吃两大块蛋糕哦！",
+            "祝你的13岁，比昨天更精彩，比明天更灿烂。",
+            "愿你像颗种子，勇敢地冲破泥沙，将嫩芽伸向天空。",
+            "13岁，新的开始，愿你一路向阳，野蛮生长。",
+            "祝你拥有超多超多的快乐，和吃不完的生日蛋糕。",
+            "孟维耀，今天你是最靓的仔！生日快乐！",
+            "愿你的生活里，充满甜甜的糖果和大大的惊喜。",
+            "少年，13岁快乐！未来在等你发光！",
+            "愿你做一个快乐的小太阳，照亮自己也温暖别人。",
+            "岁岁年年，万喜万般宜。孟维耀，生日快乐！",
+            "愿时光能缓，愿你笑靥如花，生日快乐！",
+            "13岁，愿你乘风破浪，光芒万丈！",
+            "祝你：所有的希望都能如愿，所有的梦想都能实现。",
+            "孟维耀，全世界都在催你长大，我们只愿你开心快乐！",
+            "今天不说长大，只说快乐！生日快乐，少年！",
+            "愿你手可摘星辰，脚下有坦途，生日快乐！",
+            "13岁，像烟花一样绚丽地绽放吧！",
+            "孟维耀，13岁生日快乐，永远爱你～",
+            "愿你此生尽兴，赤诚善良，生日快乐！",
+            "祝你岁岁平安，哪怕生生不见，也要岁岁平安。",
+            "愿你所有快乐，无需假装；愿你此生尽兴，赤诚善良。",
+            "祝你生日快乐，不止生日，更是每一天。",
+            "愿你出走半生，归来仍是少年。生日快乐！",
+            "愿你往后余生，冷暖自知，快乐相伴。",
+            "祝你今天快乐，明天快乐，天天都快乐！",
+            "孟维耀，13岁的大门为你敞开，冲鸭！",
+            "愿你像烟花一样，在夜空中绽放最耀眼的光。",
+            "最后一条：祝孟维耀生日快乐，永远开心！"
+        ];
+        let blessingIndex = 0; // 顺序索引，保证不重复
+
+        // 获取下一条不重复的祝福（循环使用）
+        function getNextBlessing() {
+            const blessing = blessingLibrary[blessingIndex];
+            blessingIndex = (blessingIndex + 1) % blessingLibrary.length;
+            return blessing;
+        }
+
+        // 新版弹幕发送 (不重复、频率8秒)
+        function sendBlessDanmaku() {
+            const name = document.getElementById('blessName').value.trim();
+            if (name) {
+                // 定制祝福
+                const blessText = `${name} 在这祝孟维耀13岁生日快乐！天天开心～`;
+                createDanmakuNew(blessText);
+                document.getElementById('blessName').value = '';
+                createFireworkBurst(Math.random()*window.innerWidth, Math.random()*window.innerHeight/2);
+                showPraise('祝福发送成功！🥳');
+            } else {
+                // 按顺序取不重复祝福
+                const nextBless = getNextBlessing();
+                createDanmakuNew(nextBless);
+                createFireworkBurst(Math.random()*window.innerWidth, Math.random()*window.innerHeight/2);
+                showPraise('送你一条随机祝福✨');
+            }
+        }
+
+        function createDanmakuNew(text) {
+            const danmaku = document.createElement('div');
+            danmaku.className = 'danmaku-new';
+            danmaku.innerText = text;
+            danmaku.style.top = `${Math.random() * 70 + 15}%`;
+            danmaku.style.animationDuration = `${Math.random() * 6 + 10}s`; // 10-16秒，更舒缓
+            document.body.appendChild(danmaku);
+            setTimeout(() => danmaku.remove(), 15000);
+        }
+
+        // 进入祝福页时自动弹幕 (间隔8秒，不重复)
+        let autoDanmakuInterval;
+        document.getElementById('page7').addEventListener('transitionend', function() {
+            if (this.classList.contains('active')) {
+                if (autoDanmakuInterval) clearInterval(autoDanmakuInterval);
+                // 先发5条预设（依然用库里的，保证不重复）
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        createDanmakuNew(getNextBlessing());
+                    }, i * 2000); // 每条间隔2秒
+                }
+                // 然后每8秒一条随机（实际是顺序不重复）
+                autoDanmakuInterval = setInterval(() => {
+                    if (document.getElementById('page7').classList.contains('active')) {
+                        createDanmakuNew(getNextBlessing());
+                    } else {
+                        clearInterval(autoDanmakuInterval);
+                    }
+                }, 8000); // 8秒一条，非常舒适
+            }
+        });
+
+        window.addEventListener('beforeunload', function() {
+            if (autoDanmakuInterval) clearInterval(autoDanmakuInterval);
+        });
+    </script>
+</body>
+</html>
